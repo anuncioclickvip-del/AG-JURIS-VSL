@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!--
+    Repositório de origem: https://github.com/anuncioclickvip-del/AG-JURIS-VSL.git
+    Arquivos locais: use sempre caminho relativo a esta pasta (ex.: ./video.mp4), sem "../" e sem "/" no início.
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AG-JURIS — Inteligência Artificial Jurídica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0A0A0C;
+      --surface-dark: #131318;
+      --gold-primary: #DAA520;
+      --gold-bright: #FFD700;
+      --gold-dark: #B8860B;
+      --text-white: #FFFFFF;
+      --text-muted: #D4D4D8;
+      --border-gold: rgba(218, 165, 32, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Coluna única centralizada (max-width 680px desktop, 100% mobile) */
+    .vsl-wrapper {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 28px 20px 48px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    /* 1. TOPO: Logo/Título em dourado + selo de prova social em linha única */
+    .vsl-header {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .brand-logo {
+      font-size: clamp(1.35rem, 4vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold-primary) 55%, var(--gold-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .social-proof-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(218, 165, 32, 0.1);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-size: clamp(0.78rem, 2.8vw, 0.88rem);
+      font-weight: 600;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--gold-bright);
+      box-shadow: 0 0 8px var(--gold-bright);
+      flex-shrink: 0;
+    }
+
+    /* 2. HEADLINE + SUBTÍTULO */
+    .vsl-copy {
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .vsl-headline {
+      font-size: clamp(1.6rem, 5.2vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.24;
+      color: var(--text-white);
+      letter-spacing: -0.02em;
+    }
+
+    .vsl-headline span {
+      color: var(--gold-bright);
+    }
+
+    .vsl-subtitle {
+      font-size: clamp(1.02rem, 3.4vw, 1.2rem);
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    /* 3. PLAYER DE VÍDEO RESPONSIVO SEM BARRA DE AVANÇO */
+    .video-section {
+      width: 100%;
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: var(--surface-dark);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 24px rgba(218, 165, 32, 0.12);
+      aspect-ratio: 16 / 9;
+      user-select: none;
+    }
+
+    /* Suporte automático caso o vídeo seja vertical (9:16) */
+    .video-section.vertical-mode {
+      aspect-ratio: 9 / 16;
+      max-width: 400px;
+    }
+
+    .video-element {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background-color: #000000;
+      pointer-events: none; /* Bloqueia interação nativa e barra de seek */
+    }
+
+    /* Camada invisível que permite pausar/retomar após ativar o som, sem mostrar seekbar */
+    .video-click-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    /* Botão grande e claro de ATIVAR SOM sobre o vídeo enquanto estiver mudo */
+    .unmute-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: rgba(10, 10, 12, 0.58);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+
+    .unmute-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .unmute-btn {
+      width: 100%;
+      max-width: 420px;
+      min-height: 72px;
+      padding: 18px 28px;
+      border-radius: 14px;
+      border: 2px solid var(--gold-bright);
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold-primary) 100%);
+      color: #0A0A0C;
+      font-family: inherit;
+      font-size: clamp(1.25rem, 4.6vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(255, 215, 0, 0.35);
+      animation: pulseGold 2s infinite;
+    }
+
+    @keyframes pulseGold {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.55); }
+      70% { transform: scale(1.03); box-shadow: 0 0 0 14px rgba(255, 215, 0, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+    }
+
+    /* 4. ÚNICO BOTÃO DE CONTRATAÇÃO (INICIALMENTE OCULTO) */
+    .cta-container {
+      width: 100%;
+      padding: 8px 0;
+      display: none; /* Oculto até atingir SEGUNDO_LIBERAR_BOTAO */
+      animation: fadeSlideUp 0.5s ease forwards;
+    }
+
+    .cta-container.visible {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .cta-button {
+      width: 100%;
+      min-height: 72px;
+      padding: 20px 24px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold-primary) 55%, var(--gold-dark) 100%);
+      color: #0A0A0C;
+      font-family: inherit;
+      font-size: clamp(1.2rem, 4.6vw, 1.45rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.3;
+      box-shadow: 0 12px 32px rgba(218, 165, 32, 0.35);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .cta-button:hover {
+      filter: brightness(1.07);
+      transform: translateY(-2px);
+    }
+
+    .cta-button:active {
+      transform: translateY(0);
+    }
+
+    /* Botão discreto no rodapé para simular tempo (fácil remoção em produção) */
+    .dev-footer {
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    .simulate-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.45);
+      font-family: inherit;
+      font-size: 0.75rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .simulate-btn:hover {
+      color: var(--gold-primary);
+      border-color: var(--border-gold);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="vsl-wrapper">
+    <!-- ELEMENTO 1: Topo com logo/título dourado e selo de prova social -->
+    <header class="vsl-header">
+      <div class="brand-logo">⚖ AG-JURIS</div>
+      <div class="social-proof-badge">
+        <span class="badge-dot"></span>
+        <span>Utilizado por advogados e estudantes em todo o Brasil</span>
+      </div>
+    </header>
+
+    <!-- ELEMENTO 2: Headline principal + subtítulo curto -->
+    <section class="vsl-copy">
+      <h1 class="vsl-headline">
+        Descreva o fato ou consulte a lei: <span>análise de caso com IA</span> baseada na legislação brasileira
+      </h1>
+      <p class="vsl-subtitle">
+        Assista ao vídeo e veja como o AG-JURIS analisa um caso a partir dos fatos e ajuda você a consultar leis brasileiras. Uma ferramenta de apoio ao estudo e ao trabalho jurídico.
+      </p>
+    </section>
+
+    <!-- ELEMENTO 3: Player responsivo sem barra de avanço e com botão ATIVAR SOM -->
+    <section class="video-section" id="videoContainer">
+      <!--
+        VÍDEO FINAL DA VSL: troque apenas o src da tag <source> abaixo.
+        - Arquivo local: copie para esta pasta com o nome vsl.mp4 (ou ajuste o nome no src).
+        - Link: use a URL direta do arquivo, ex.: https://seusite.com/vsl.mp4
+        Se for WebM, mude também o type para "video/webm".
+        A proporção (horizontal ou vertical) se ajusta sozinha.
+      -->
+      <video
+        id="vslVideo"
+        class="video-element"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        disablePictureInPicture
+        controlsList="nodownload noplaybackrate noremoteplayback"
+      >
+        <source src="./vsl.mp4" type="video/mp4" />
+        Seu navegador não suporta a reprodução de vídeo.
+      </video>
+
+      <!-- Escudo de clique para pausar/reproduzir sem exibir controles nativos -->
+      <div class="video-click-shield" id="videoClickShield" aria-label="Pausar ou reproduzir vídeo"></div>
+
+      <!-- Botão grande sobre o vídeo enquanto estiver mudo -->
+      <div class="unmute-overlay" id="unmuteOverlay">
+        <button type="button" class="unmute-btn" id="unmuteButton">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span>ATIVAR SOM</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ELEMENTO 4: Único botão de contratação (oculto até SEGUNDO_LIBERAR_BOTAO) -->
+    <div class="cta-container" id="ctaContainer">
+      <a href="https://agjuris.com.br" class="cta-button" id="ctaButton">
+        <span>QUERO ACESSAR O <span style="white-space: nowrap">AG-JURIS</span> AGORA</span>
+      </a>
+    </div>
+
+    <!-- Botão discreto de teste no rodapé (remova este bloco <footer> em produção) -->
+    <footer class="dev-footer" id="devFooter">
+      <button type="button" class="simulate-btn" id="simulateTimeBtn">
+        Simular tempo do vídeo
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO PRINCIPAL (edite apenas estas duas linhas)
+    // =========================================================================
+    const SEGUNDO_LIBERAR_BOTAO = 10; // segundo do vídeo em que o botão aparece
+    const URL_DESTINO = 'https://agjuris.com.br'; // para onde o botão principal leva
+
+    (function () {
+      const video = document.getElementById('vslVideo');
+      const videoContainer = document.getElementById('videoContainer');
+      const unmuteOverlay = document.getElementById('unmuteOverlay');
+      const unmuteButton = document.getElementById('unmuteButton');
+      const videoClickShield = document.getElementById('videoClickShield');
+      const ctaContainer = document.getElementById('ctaContainer');
+      const ctaButton = document.getElementById('ctaButton');
+      const simulateTimeBtn = document.getElementById('simulateTimeBtn');
+
+      ctaButton.href = URL_DESTINO;
+
+      let botaoLiberado = false;
+      let segundosAssistidosComSom = 0;
+      let ultimoTimestamp = null;
+
+      // Ajusta o player à proporção real do vídeo (horizontal ou vertical), sem cortes
+      function ajustarProporcao() {
+        if (!video.videoWidth || !video.videoHeight) return;
+        videoContainer.classList.toggle('vertical-mode', video.videoHeight > video.videoWidth);
+        videoContainer.style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
+      }
+      video.addEventListener('loadedmetadata', ajustarProporcao);
+      ajustarProporcao(); // caso o vídeo já tenha carregado antes deste script
+
+      // Função que exibe o botão principal
+      function liberarBotaoCTA() {
+        if (botaoLiberado) return;
+        botaoLiberado = true;
+        ctaContainer.classList.add('visible');
+      }
+
+      // Ativar som, reiniciar do início e remover o overlay
+      function ativarSom() {
+        video.muted = false;
+        video.volume = 1.0;
+        video.currentTime = 0;
+        video.loop = false;
+        unmuteOverlay.classList.add('hidden');
+        ultimoTimestamp = performance.now();
+
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(function () {
+            // Caso o navegador exija nova interação
+          });
+        }
+      }
+
+      unmuteOverlay.addEventListener('click', ativarSom);
+      unmuteButton.addEventListener('click', function (e) {
+        e.stopPropagation();
+        ativarSom();
+      });
+
+      // Alternar play/pause ao clicar no vídeo após ativar o som
+      videoClickShield.addEventListener('click', function () {
+        if (video.muted) {
+          ativarSom();
+          return;
+        }
+        if (video.paused) {
+          ultimoTimestamp = performance.now();
+          video.play();
+        } else {
+          video.pause();
+          ultimoTimestamp = null;
+        }
+      });
+
+      // Bloqueia tentativa de avanço (seek) via teclado ou script
+      let ultimoTempoValido = 0;
+      video.addEventListener('timeupdate', function () {
+        if (!video.muted && !video.seeking) {
+          // Impede saltos para frente maiores que 1.5s
+          if (video.currentTime - ultimoTempoValido > 1.5) {
+            video.currentTime = ultimoTempoValido;
+          } else {
+            ultimoTempoValido = video.currentTime;
+          }
+
+          if (video.currentTime >= SEGUNDO_LIBERAR_BOTAO) {
+            liberarBotaoCTA();
+          }
+        }
+      });
+
+      // Contador de segurança caso o vídeo tenha duração menor ou em loop de teste
+      setInterval(function () {
+        if (botaoLiberado) return;
+        if (!video.muted && !video.paused && ultimoTimestamp !== null) {
+          const agora = performance.now();
+          segundosAssistidosComSom += (agora - ultimoTimestamp) / 1000;
+          ultimoTimestamp = agora;
+
+          if (segundosAssistidosComSom >= SEGUNDO_LIBERAR_BOTAO) {
+            liberarBotaoCTA();
+          }
+        } else {
+          ultimoTimestamp = performance.now();
+        }
+      }, 250);
+
+      // Botão discreto do rodapé para simular imediatamente o tempo configurado
+      if (simulateTimeBtn) {
+        simulateTimeBtn.addEventListener('click', function () {
+          liberarBotaoCTA();
+          ctaContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
